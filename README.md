@@ -12,3 +12,8 @@ python -m unittest -v
 
 Commits no formato `feat:`, `fix:` e `docs:` são agrupados automaticamente.
 Use `--kind` para limitar a saída a uma ou mais categorias.
+
+## Desenvolvimento
+
+Execute `ruff check .` e `python -m unittest -v` antes de enviar alterações.
+Esses comandos também são executados automaticamente pelo GitHub Actions.

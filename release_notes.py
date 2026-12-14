@@ -42,6 +42,17 @@ def render(groups: dict[str, list[str]], title: str) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+def render_plain(groups: dict[str, list[str]], title: str) -> str:
+    labels = {"feat": "Features", "fix": "Fixes", "docs": "Documentation", "other": "Other"}
+    lines = [title]
+    for kind in ("feat", "fix", "docs", "other"):
+        if kind not in groups:
+            continue
+        lines.append(f"{labels.get(kind, kind.title())}:")
+        lines.extend(f"- {message}" for message in groups[kind])
+    return "\n".join(lines) + "\n"
+
+
 def filter_groups(groups: dict[str, list[str]], kinds: list[str] | None) -> dict[str, list[str]]:
     """Keep only the requested commit categories, preserving their order."""
     if not kinds:
@@ -56,6 +67,12 @@ def main() -> int:
     parser.add_argument("end", help="ending Git ref")
     parser.add_argument("--title", default="Release Notes", help="document title")
     parser.add_argument(
+        "--format",
+        choices=("markdown", "plain"),
+        default="markdown",
+        help="output format",
+    )
+    parser.add_argument(
         "--kind",
         action="append",
         choices=("feat", "fix", "docs", "other"),
@@ -63,7 +80,9 @@ def main() -> int:
     )
     args = parser.parse_args()
     groups = group_commits(read_commits(args.start, args.end))
-    print(render(filter_groups(groups, args.kind), args.title), end="")
+    groups = filter_groups(groups, args.kind)
+    output = render_plain(groups, args.title) if args.format == "plain" else render(groups, args.title)
+    print(output, end="")
     return 0
 
 

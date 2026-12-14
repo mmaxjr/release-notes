@@ -1,6 +1,6 @@
 import unittest
 
-from release_notes import filter_groups, group_commits, render
+from release_notes import filter_groups, group_commits, render, render_plain
 
 
 class ReleaseNotesTests(unittest.TestCase):
@@ -24,6 +24,10 @@ class ReleaseNotesTests(unittest.TestCase):
     def test_filter_groups_without_filter_returns_all(self):
         groups = {"feat": ["add output"], "fix": ["handle input"]}
         self.assertEqual(filter_groups(groups, None), groups)
+
+    def test_render_plain_omits_markdown_headings(self):
+        output = render_plain({"feat": ["add output"]}, "v1.0.0")
+        self.assertEqual(output, "v1.0.0\nFeatures:\n- add output\n")
 
 
 if __name__ == "__main__":
